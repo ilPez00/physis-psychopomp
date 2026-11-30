@@ -40,13 +40,13 @@ pool67 = _load("pool67", ROOT / "scripts/pool-size-prereg.py")
 
 CLAIM = "77bf0998-3d3c-4705-8276-a02c8cd2b438"
 N_ENTITIES = (3, 4)
-MISSING = (1, 2)
+MISSING = (2, 3)   # balance needs pool = 2*missing; missing=1 gives a 2-edge pool
 OBSERVED = 2
 HELDOUT = 120
 DEV = 12
 SENSOR_TPR, SENSOR_FPR = 0.8, 0.2
 BAND = 0.25          # per-edge frequency within N/2 +- BAND*N
-TARGET_WORLDS = {1: 12, 2: 24}
+
 
 
 def entities(n: int) -> list[str]:
@@ -80,44 +80,40 @@ def repair_fixture(seed: int, n: int, missing: int):
 
 
 def balanced_fixture(seed: int, n: int, missing: int):
-    """Fixture B: worlds chosen so each candidate edge appears in ~half of them.
+    """Fixture B: `pool = 2*missing`, **all** completions, so every edge is in half.
 
-    Every world is a `missing`-edge subset of the same pool. A subset is accepted
-    only while every edge's running count stays inside the band the *final* world
-    count allows, so balance is a property of the construction and the receipt
-    checks it afterwards rather than trusting it.
+    R-P1.78's first attempt rejected subsets to hit a band and could not: a world
+    holds `missing` edges, so a candidate averages `N*missing/pool`, and balance
+    needs `N/2`, which cancels to `pool = 2*missing` at ANY world count. Measured
+    pools of 15 and 28 against missing of 1–2 are impossible; the sampler was right
+    to refuse.
+
+    The constructible case is the other side of that identity: choose a pool of
+    exactly `2*missing` candidates and take **every** `missing`-subset of it. Then
+    each edge appears in `C(pool-1, missing-1)` of the `C(pool, missing)` worlds,
+    which is exactly half by symmetry — measured, not assumed:
+    `missing=2, pool=4 -> 6 worlds, every frequency 3`.
     """
     pool = pool67.admissible(n)
     rng = random.Random(seed)
-    target = TARGET_WORLDS[missing]
+    want = 2 * missing
+    if want % 2 or want > len(pool):
+        return None
+    # a pool that respects the cap rule and is seeded per case, so cases differ
     candidates = sorted(pool)
-    chosen: list[frozenset] = []
-    freq = {e: 0 for e in candidates}
-    lo = target / 2 - BAND * target
-    hi = target / 2 + BAND * target
-    attempts = 0
-    while len(chosen) < target and attempts < 40000:
-        attempts += 1
-        subset = set(rng.sample(candidates, missing))
-        if not pool67.within_caps(subset):
-            continue
-        trial = dict(freq)
-        for e in subset:
-            trial[e] += 1
-        n_after = len(chosen) + 1
-        remaining = target - n_after
-        # no edge may exceed the ceiling, and none may be left unable to reach the
-        # floor even if every remaining world contained it
-        if any(trial[e] > hi for e in candidates):
-            continue
-        if any(trial[e] + remaining < lo for e in candidates):
-            continue
-        chosen.append(frozenset(subset))
-        freq = trial
-    if len(chosen) < target:
+    rng.shuffle(candidates)
+    chosen = None
+    for combo in itertools.combinations(candidates, want):
+        if all(pool67.within_caps({e}) for e in combo):
+            chosen = combo
+            break
+    if chosen is None:
+        return None
+    worlds = [frozenset(c) for c in itertools.combinations(chosen, missing)]
+    if not worlds or not all(pool67.within_caps(w) for w in worlds):
         return None
     return {"seed": seed, "n": n, "kind": "balanced", "truth": None,
-            "observed": set(), "worlds": chosen, "entities": entities(n)}
+            "observed": set(), "worlds": worlds, "entities": entities(n)}
 
 
 def decoder_pool(state) -> set:
@@ -173,7 +169,16 @@ def run_cell(fixture, n: int, missing: int, arm: str, seeds, shuffle=False) -> d
             if pick is None:
                 continue
             _gain, edge, split = pick
-            present = (random.Random(seed).random() < 0.5) if shuffle else (split > len(worlds) / 2)
+            if shuffle:
+                # A shuffled control must randomise the CHOICE, not the reading:
+                # picking the highest-information edge and flipping its reading
+                # still concentrates on the best query, which is why the first
+                # run's shuffle arm scored 0.607 against passive 0.191 — it was
+                # an oracle with noise, not a control.
+                rng_edge = random.Random(seed * 31 + 7)
+                edge = rng_edge.choice(sorted(pool))
+                split = sum(1 for w in worlds if edge in w)
+            present = split > len(worlds) / 2
             reading = random.Random(seed * 7919 + 3).random() < (
                 SENSOR_TPR if present else SENSOR_FPR)
             filtered = [w for w in worlds if (edge in w) == reading]
