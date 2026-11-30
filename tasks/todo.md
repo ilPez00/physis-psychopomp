@@ -71,10 +71,34 @@ One writer at a time; a delegate's claim is not a gate.
   verify and fail on one appended junk line. **Correction:** physis-next has no
   hypothesis ledger — rivals live in physis-core, so the demo binds two stores by
   a packet hash. **Trap:** `PHYSIS_DATA_DIR` is ignored; `PHYSIS_CORE_DIR` isolates.
-- [ ] **B1 (superseded note): Inspect current store APIs.** Fetch canonical origin to an isolated
+- [x] **B1 (superseded note): Inspect current store APIs.** Fetch canonical origin to an isolated
   source-bearing branch; prove both hypotheses and a revision can be queried
   in a temporary store. Record exact ref, store path and readback command.
   Independent of A; no edits in the paused rebase.
+  **CLOSED 2026-11-30 — measured on `physis-core` 0.3.0, isolated store
+  `/tmp/opencode/b1probe` (`PHYSIS_CORE_DIR`).** Two rival hypotheses were created
+  and both read back; a prediction, supporting evidence and a lifecycle transition
+  were each recorded and then visible in `explain`:
+
+  ```bash
+  export PHYSIS_CORE_DIR=/tmp/opencode/b1probe
+  physis-core hypothesis create "…" --confidence 0.6      # -> 53a7c48b-…
+  physis-core hypothesis create "…" --confidence 0.4      # -> c41fb90f-…  (rival)
+  physis-core hypothesis predict  <id> "…"
+  physis-core hypothesis evidence <id> "probe evidence"   # --polarity/--weight
+  physis-core hypothesis transition <id> Supported --reason "…"
+  physis-core hypothesis list                              # 2 rows, statuses differ
+  physis-core hypothesis explain <id>                      # evidence + fitness breakdown
+  ```
+
+  Observed: fitness moved **0.500 → 0.600** on the supporting evidence
+  (`empirical=0.90`, `contra_penalty=-0.00`), status `Candidate → Supported`, and
+  the untouched rival stayed `Candidate` at 0.500. The store is a single
+  `nodes.json` (11.6 kB) — it is **not** the physis-next observation log, which is
+  the B1 correction already recorded: rivals live here, evidence lives there.
+  **Trap kept from the earlier note:** `PHYSIS_DATA_DIR` is ignored; only
+  `PHYSIS_CORE_DIR` isolates. The CLI also prints a non-semantic-embedder warning
+  on every call, which is noise, not a failure.
 - [x] **B2: Import fixture under lock.** Store-level half landed (see E1). CLI half remains.
 - [x] **B2 (CLI): import subcommand.** `physis import` at `4f0ce96d8`: 5 rows in, re-import 0/5 dup, `subject` readback 5, torn tail refused, and two concurrent imports leave **5 rows / 5 unique keys** with one process aborting by design. `cargo test -p physis-cli` green (1 + 6 tests); smoke committed upstream as `scripts/psychopomp-import-smoke.sh`. In Physis-next, prove five-row import,
   order, repeat/concurrent/in-batch dedup and collision handling; reject bad
