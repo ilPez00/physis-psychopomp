@@ -112,7 +112,13 @@ def balanced_fixture(seed: int, n: int, missing: int):
     worlds = [frozenset(c) for c in itertools.combinations(chosen, missing)]
     if not worlds or not all(pool67.within_caps(w) for w in worlds):
         return None
-    return {"seed": seed, "n": n, "kind": "balanced", "truth": None,
+    # A truth label is mandatory, not optional. The first version scored
+    # "top posterior mass", which ANY conditioning raises — so every query beat
+    # passive and the shuffled control "won" (0.607 vs 0.191) purely by
+    # sharpening. That is R-P1.74's lesson again: the metric decides the answer.
+    # The truth is one of the six completions, drawn per case.
+    truth = worlds[rng.randrange(len(worlds))]
+    return {"seed": seed, "n": n, "kind": "balanced", "truth": truth,
             "observed": set(), "worlds": worlds, "entities": entities(n)}
 
 
@@ -186,7 +192,15 @@ def run_cell(fixture, n: int, missing: int, arm: str, seeds, shuffle=False) -> d
                 worlds = filtered
         after.append(len(worlds))
         masses = sp.Posterior(worlds).masses(pool)
-        top_mass.append(max(masses.values()) if masses else 0.0)
+        # score the proposal against the truth when there is one; for the repair
+        # fixture the truth is the generated edge set
+        proposal = pa.top_k(masses)
+        truth_edges = state["truth"] if state["truth"] is not None else set()
+        if truth_edges:
+            hit = len(proposal & truth_edges)
+            top_mass.append(hit / len(proposal) if proposal else 0.0)
+        else:
+            top_mass.append(max(masses.values()) if masses else 0.0)
     return {"n": n, "missing": missing, "arm": arm, "shuffle": shuffle,
             "score": statistics.fmean(top_mass) if top_mass else None,
             "cases": len(top_mass),
