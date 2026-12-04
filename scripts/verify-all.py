@@ -1,8 +1,14 @@
-"""Run everything that CI would run, in one command, and print one verdict.
+"""The gate. Run every check the repository has, in one command, one verdict.
 
-GitHub Actions refuses to start jobs on this repository (billing), so the local
-transcript is the only evidence anyone has. This makes it one command instead of a
-dozen, and it fails loudly with the failing step named.
+This is the authoritative gate, not a convenience wrapper. GitHub Actions
+refuses to start jobs on this repository — every push failed with "recent
+account payments have failed", zero steps run — and the account is not going to
+be fixed, so `.github/workflows/ci.yml` is manual-only and this command is what
+"verified" means. It runs the same steps the workflow lists, so the two cannot
+drift into disagreeing about what a green result is.
+
+Every step is a gate that prints what it measured; the run fails loudly with the
+failing step named, because "exit 0" over zero work looks exactly like success.
 
 Usage: .venv/bin/python scripts/verify-all.py
 """
@@ -23,6 +29,11 @@ STEPS = [
     ("law conformance", [PY, "scripts/law-conformance.py"]),
     ("research gates", [PY, "scripts/research-gates.py"]),
     ("prereg checklist", [PY, "scripts/prereg-checklist.py"]),
+    # A claim with no artefact is caught by check-roadmap-receipts; a claim
+    # with no SEARCH is what actually happened on 2026-11-27 (R-P1.70 and
+    # R-P1.73 restated R-P1.33 and R-P1.44). This one prompts a read, not a
+    # verdict -- a hit means "open that receipt".
+    ("prior art", [PY, "scripts/check-prior-art.py"]),
     ("repro block", [PY, "scripts/repro-table.py", "--check"]),
     ("recoverability", [PY, "scripts/recoverability.py"]),
     ("probe baseline", [PY, "scripts/probes.py"]),
