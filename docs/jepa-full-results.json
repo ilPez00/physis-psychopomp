@@ -1,0 +1,102 @@
+{
+  "arms": {
+    "diffusion": {
+      "chance": 0.5,
+      "mrr": 0.875,
+      "n": 16,
+      "top1": 0.75
+    },
+    "jepa": {
+      "chance": 0.5,
+      "mrr": 0.84375,
+      "n": 16,
+      "top1": 0.6875
+    },
+    "marginal": {
+      "chance": 0.5,
+      "mrr": 0.78125,
+      "n": 16,
+      "top1": 0.5625
+    },
+    "restart": {
+      "chance": 0.5,
+      "mrr": 1.0,
+      "n": 16,
+      "top1": 1.0
+    },
+    "shuffled_control": {
+      "chance": 0.5,
+      "mrr": 0.8125,
+      "n": 16,
+      "top1": 0.625
+    }
+  },
+  "counts": {
+    "excluded": {
+      "test": {},
+      "train": {},
+      "val": {}
+    },
+    "test": 16,
+    "train": 24,
+    "trivial": {
+      "test": 0,
+      "train": 0,
+      "val": 0
+    },
+    "val": 8
+  },
+  "jepa_history": [
+    {
+      "epoch": 25,
+      "hinge": 0.18012553085274705,
+      "mse": 0.21833692414119055,
+      "val_mrr": 0.625,
+      "val_top1": 0.25
+    },
+    {
+      "epoch": 50,
+      "hinge": 0.1282322544324442,
+      "mse": 0.16830737447348887,
+      "val_mrr": 0.5625,
+      "val_top1": 0.125
+    },
+    {
+      "epoch": 75,
+      "hinge": 0.11381944171482748,
+      "mse": 0.1720670957597571,
+      "val_mrr": 0.625,
+      "val_top1": 0.25
+    },
+    {
+      "epoch": 100,
+      "hinge": 0.10107442820895692,
+      "mse": 0.17089164389699216,
+      "val_mrr": 0.625,
+      "val_top1": 0.25
+    },
+    {
+      "epoch": 125,
+      "hinge": 0.08422120272920643,
+      "mse": 0.16762837145370735,
+      "val_mrr": 0.625,
+      "val_top1": 0.25
+    },
+    {
+      "epoch": 150,
+      "hinge": 0.07932476318636915,
+      "mse": 0.1676329384723552,
+      "val_mrr": 0.625,
+      "val_top1": 0.25
+    }
+  ],
+  "mode": "full",
+  "restart_abstentions": 0,
+  "seed": 0,
+  "verdicts": {
+    "C-J1_signal": false,
+    "C-J2_diffusion_competitive": true,
+    "C-J3_reading": "far below restart reference (negative for learned arm)",
+    "C-J3_restart_gap": 0.3125
+  }
+}

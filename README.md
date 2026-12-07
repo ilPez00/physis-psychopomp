@@ -126,7 +126,7 @@ the verify-all step included; pure stdlib.
 0.625, marginal 0.562, restart 1.000 (chance 0.500). C-J1 FAIL (does not
 clear the shuffled control by the pre-registered margin), C-J2 PASS,
 C-J3 negative. Pre-registration, arms, failure criteria and the honest
-reading: `docs/JEPA-PREREG.md`.
+reading: `docs/2026-12-07-PREREG-symbolic-jepa-ranker.md`.
 
 ## v0.2 gate
 
