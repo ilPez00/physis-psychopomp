@@ -111,6 +111,23 @@ in-blind collision, three-collision episodes) and the observer's own self-model
 two contradicted, seven falsified predictions kept on the record. Statement,
 envelope and falsification log: `docs/LAW.md`; code: `psychopomp/law.py`.
 
+## Symbolic JEPA ranker (Claim-J, 2026-12-07)
+
+The learned arm the sim was built for now exists: a symbolic JEPA
+(identity-free event/world features, EMA stop-gradient target encoder,
+variance/covariance anti-collapse) plus a conditional diffusion scorer
+over its latents, ranking EPEC-consistent worlds. Trainer, CLI
+(`scripts/jepa-ranker.py`, all five pre-registered arms incl. the
+label-derangement control and the restart-physics reference), tests and
+the verify-all step included; pure stdlib.
+
+**Result: falsified as stated, kept on the record.** Full run
+(24 train / 16 test): jepa top-1 0.688, diffusion 0.750, shuffled-control
+0.625, marginal 0.562, restart 1.000 (chance 0.500). C-J1 FAIL (does not
+clear the shuffled control by the pre-registered margin), C-J2 PASS,
+C-J3 negative. Pre-registration, arms, failure criteria and the honest
+reading: `docs/JEPA-PREREG.md`.
+
 ## v0.2 gate
 
 CPU deliverables pass; the audit's pre-GPU demands are covered by

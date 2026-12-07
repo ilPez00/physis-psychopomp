@@ -36,6 +36,9 @@ STEPS = [
     ("prior art", [PY, "scripts/check-prior-art.py"]),
     ("repro block", [PY, "scripts/repro-table.py", "--check"]),
     ("recoverability", [PY, "scripts/recoverability.py"]),
+    # Claim-J (docs/JEPA-PREREG.md): runs without --gate — a falsified
+    # ranking claim is a recorded result, not a broken build.
+    ("symbolic jepa ranker", [PY, "scripts/jepa-ranker.py", "--quick"]),
     ("probe baseline", [PY, "scripts/probes.py"]),
     ("demo", [PY, "scripts/demo.py"]),
 ]
