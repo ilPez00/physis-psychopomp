@@ -4,8 +4,8 @@ A machine for making possible worlds experimentally accountable: persistent,
 provenance-bearing world states → temporal reasoning → falsifiable
 constraints on learned representations.
 
-Research instrument, not a validated architecture. **Status: v0.3 (CPU
-prototype, post-audit, one measured law).** Design:
+Research instrument, not a validated architecture. **Status: 0.13.0 (CPU
+prototype, post-audit, one measured law; the law itself is at v0.3).** Design:
 `docs/2026-11-20-PREREG.md`. Fix/improve plan after the first public audit:
 `docs/2026-11-20-FIXES-AND-IMPROVEMENTS.md`. **The law: `docs/LAW.md`.** Feeding the export into a Physis world: `docs/INTEGRATION-CONTRACT.md`. One-page findings and the falsification record: `docs/FINDINGS-2026-11-22.md`.
 
@@ -139,7 +139,7 @@ Claim A or Claim B evidence yet.
 
 Fresh public checkout/release, run on a clean host:
 
-- `uv venv` + `uv pip install -e ".[dev]"` + `pytest -q`: **152 passed** (re-verified 2026-11-22).
+- `uv venv` + `uv pip install -e ".[dev]"` + `pytest -q`: **270 passed** (re-verified 2026-12-09).
 - `scripts/demo.py`: PASS — straight world=1/no contact; off-axis world=2, hidden contact required.
 
 Method + full logs: portfolio audit verification log (private hub); reproduction commands in this README.
