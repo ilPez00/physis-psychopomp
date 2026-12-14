@@ -4,8 +4,8 @@ A machine for making possible worlds experimentally accountable: persistent,
 provenance-bearing world states → temporal reasoning → falsifiable
 constraints on learned representations.
 
-Research instrument, not a validated architecture. **Status: v0.3 (CPU
-prototype, post-audit, one measured law).** Design:
+Research instrument, not a validated architecture. **Status: 0.13.0 (CPU
+prototype, post-audit, one measured law; the law itself is at v0.3).** Design:
 `docs/2026-11-20-PREREG.md`. Fix/improve plan after the first public audit:
 `docs/2026-11-20-FIXES-AND-IMPROVEMENTS.md`. **The law: `docs/LAW.md`.** Feeding the export into a Physis world: `docs/INTEGRATION-CONTRACT.md`. One-page findings and the falsification record: `docs/FINDINGS-2026-11-22.md`.
 
@@ -111,6 +111,23 @@ in-blind collision, three-collision episodes) and the observer's own self-model
 two contradicted, seven falsified predictions kept on the record. Statement,
 envelope and falsification log: `docs/LAW.md`; code: `psychopomp/law.py`.
 
+## Symbolic JEPA ranker (Claim-J, 2026-12-07)
+
+The learned arm the sim was built for now exists: a symbolic JEPA
+(identity-free event/world features, EMA stop-gradient target encoder,
+variance/covariance anti-collapse) plus a conditional diffusion scorer
+over its latents, ranking EPEC-consistent worlds. Trainer, CLI
+(`scripts/jepa-ranker.py`, all five pre-registered arms incl. the
+label-derangement control and the restart-physics reference), tests and
+the verify-all step included; pure stdlib.
+
+**Result: falsified as stated, kept on the record.** Full run
+(24 train / 16 test): jepa top-1 0.688, diffusion 0.750, shuffled-control
+0.625, marginal 0.562, restart 1.000 (chance 0.500). C-J1 FAIL (does not
+clear the shuffled control by the pre-registered margin), C-J2 PASS,
+C-J3 negative. Pre-registration, arms, failure criteria and the honest
+reading: `docs/2026-12-07-PREREG-symbolic-jepa-ranker.md`.
+
 ## v0.2 gate
 
 CPU deliverables pass; the audit's pre-GPU demands are covered by
@@ -122,7 +139,7 @@ Claim A or Claim B evidence yet.
 
 Fresh public checkout/release, run on a clean host:
 
-- `uv venv` + `uv pip install -e ".[dev]"` + `pytest -q`: **152 passed** (re-verified 2026-11-22).
+- `uv venv` + `uv pip install -e ".[dev]"` + `pytest -q`: **270 passed** (re-verified 2026-12-09).
 - `scripts/demo.py`: PASS — straight world=1/no contact; off-axis world=2, hidden contact required.
 
 Method + full logs: portfolio audit verification log (private hub); reproduction commands in this README.
