@@ -290,6 +290,8 @@ def build_split(family_seed, n_graphs, seed0, motif_p=0.35, force=False):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--motif", type=float, default=0.35)
+    ap.add_argument("--epochs", type=int, default=6)
     ap.add_argument("--out", type=Path, default=Path("results/autocorrect-v1.json"))
     ap.add_argument("--seeds", type=int, default=3)
     args = ap.parse_args()
@@ -297,15 +299,15 @@ def main():
     if args.quick:
         n_train, n_eval, epochs, seeds = 60, 30, 2, 1
     else:
-        n_train, n_eval, epochs, seeds = 400, 250, 6, args.seeds
+        n_train, n_eval, epochs, seeds = 400, 250, args.epochs, args.seeds
     splits = {
         "in_domain": [(101, 1000), (202, 2000)],
         "transfer": [(303, 3000)],
     }
     train = []
     for fs, s0 in splits["in_domain"]:
-        train += build_split(fs, n_train, s0, force=True)
-    evals = {name: [d for fs, s0 in fams for d in build_split(fs, n_eval, s0 + 50000, force=True)] for name, fams in splits.items()}
+        train += build_split(fs, n_train, s0, force=True, motif_p=args.motif)
+    evals = {name: [d for fs, s0 in fams for d in build_split(fs, n_eval, s0 + 50000, force=True, motif_p=args.motif)] for name, fams in splits.items()}
     results = {"config": {"n_train": n_train, "n_eval_each": n_eval, "epochs": epochs, "pool": POOL,
                           "device": "cpu", "torch": torch.__version__}, "arms": {}}
     # non-learned arms (seed-averaged where stochastic)

@@ -1,0 +1,180 @@
+{
+  "config": {
+    "n_train": 400,
+    "n_eval_each": 250,
+    "epochs": 12,
+    "pool": 50,
+    "device": "cpu",
+    "torch": "2.14.1+cu130"
+  },
+  "arms": {
+    "random": {
+      "in_domain": {
+        "pool_recall": 0.084,
+        "top1": 0.0153,
+        "top5": 0.1007,
+        "mrr": 0.0873,
+        "top1_present": 0.0159,
+        "mrr_present": 0.0864,
+        "n": 500,
+        "n_present": 42,
+        "params": 0
+      },
+      "transfer": {
+        "pool_recall": 0.068,
+        "top1": 0.0187,
+        "top5": 0.104,
+        "mrr": 0.0924,
+        "top1_present": 0.0196,
+        "mrr_present": 0.0817,
+        "n": 250,
+        "n_present": 17,
+        "params": 0
+      }
+    },
+    "frequency": {
+      "in_domain": {
+        "pool_recall": 0.084,
+        "top1": 0.0313,
+        "top5": 0.1053,
+        "mrr": 0.1022,
+        "top1_present": 0.0,
+        "mrr_present": 0.0635,
+        "n": 500,
+        "n_present": 42,
+        "params": 0
+      },
+      "transfer": {
+        "pool_recall": 0.068,
+        "top1": 0.0307,
+        "top5": 0.1147,
+        "mrr": 0.1033,
+        "top1_present": 0.0392,
+        "mrr_present": 0.1166,
+        "n": 250,
+        "n_present": 17,
+        "params": 0
+      }
+    },
+    "retrieval": {
+      "in_domain": {
+        "pool_recall": 0.084,
+        "top1": 0.0207,
+        "top5": 0.106,
+        "mrr": 0.0928,
+        "top1_present": 0.0238,
+        "mrr_present": 0.1125,
+        "n": 500,
+        "n_present": 42,
+        "params": 0
+      },
+      "transfer": {
+        "pool_recall": 0.068,
+        "top1": 0.04,
+        "top5": 0.136,
+        "mrr": 0.1164,
+        "top1_present": 0.0,
+        "mrr_present": 0.0734,
+        "n": 250,
+        "n_present": 17,
+        "params": 0
+      }
+    },
+    "gnn": {
+      "in_domain": {
+        "pool_recall": 0.084,
+        "top1": 0.0147,
+        "top5": 0.06,
+        "mrr": 0.0666,
+        "top1_present": 0.0397,
+        "mrr_present": 0.1031,
+        "params": 43585,
+        "per_seed_top1": [
+          0.01,
+          0.01,
+          0.024
+        ]
+      },
+      "transfer": {
+        "pool_recall": 0.068,
+        "top1": 0.0093,
+        "top5": 0.0747,
+        "mrr": 0.068,
+        "top1_present": 0.0392,
+        "mrr_present": 0.1014,
+        "params": 43585,
+        "per_seed_top1": [
+          0.004,
+          0.012,
+          0.012
+        ]
+      },
+      "train_seconds": 87.0,
+      "checkpoint": "autocorrect-gnn.pt"
+    },
+    "jepa": {
+      "in_domain": {
+        "pool_recall": 0.084,
+        "top1": 0.0187,
+        "top5": 0.1,
+        "mrr": 0.09,
+        "top1_present": 0.0238,
+        "mrr_present": 0.0989,
+        "params": 70144,
+        "per_seed_top1": [
+          0.018,
+          0.02,
+          0.018
+        ]
+      },
+      "transfer": {
+        "pool_recall": 0.068,
+        "top1": 0.0227,
+        "top5": 0.1013,
+        "mrr": 0.0904,
+        "top1_present": 0.0196,
+        "mrr_present": 0.0897,
+        "params": 70144,
+        "per_seed_top1": [
+          0.032,
+          0.012,
+          0.024
+        ]
+      },
+      "train_seconds": 168.5,
+      "checkpoint": "autocorrect-jepa.pt"
+    },
+    "jepa-shuffled": {
+      "in_domain": {
+        "pool_recall": 0.084,
+        "top1": 0.0187,
+        "top5": 0.108,
+        "mrr": 0.0899,
+        "top1_present": 0.0476,
+        "mrr_present": 0.0986,
+        "params": 70144,
+        "per_seed_top1": [
+          0.022,
+          0.014,
+          0.02
+        ]
+      },
+      "transfer": {
+        "pool_recall": 0.068,
+        "top1": 0.0253,
+        "top5": 0.108,
+        "mrr": 0.0965,
+        "top1_present": 0.0,
+        "mrr_present": 0.0803,
+        "params": 70144,
+        "per_seed_top1": [
+          0.028,
+          0.012,
+          0.036
+        ]
+      },
+      "train_seconds": 166.9,
+      "checkpoint": "autocorrect-jepa-shuffled.pt"
+    }
+  }
+}

@@ -88,6 +88,23 @@ Next iteration (not run): forced-pool eval as primary (present = all),
 motif-bias ablation, common-neighbor features into the GNN, longer training,
 and candidate generation by constraint propagation before ranking.
 
+## v2 ablation (2027-01-01, motif=0, epochs=12)
+
+`results/autocorrect-v2-nomotif.json`. Present counts: 42 in-domain / 17 transfer.
+
+- Retrieval collapses without motif (top-1|present 0.024 / 0.000 vs
+  0.097 / 0.100 in v1): **v1 retrieval edge was a generator artifact.** Confirmed.
+- GNN: 0.040 / 0.039 top-1|present, MRR|present 0.103 / 0.101 — consistently
+  at or above other arms but within noise of frequency on transfer
+  (frequency MRR|present 0.117). Weak signal, not promotion-grade.
+- JEPA again ≤ shuffled (0.024 vs 0.048 in-domain): **JEPA arm falsified
+  twice; dropped.** Do not scale JEPA compute on this evidence.
+
+Direction if pursued: supervised GNN + structural features (common neighbors,
+type-pair counts) with forced-pool eval for tighter intervals. Autocorrect
+ranker in production remains deterministic retrieval/rules until a learned
+arm beats it under shuffled control.
+
 ## Limits
 
 Synthetic compatibility stands in for real ontology constraints; transfer
