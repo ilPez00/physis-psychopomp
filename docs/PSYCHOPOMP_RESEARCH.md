@@ -105,6 +105,24 @@ type-pair counts) with forced-pool eval for tighter intervals. Autocorrect
 ranker in production remains deterministic retrieval/rules until a learned
 arm beats it under shuffled control.
 
+## v3 matched ablation (2027-01-01, controls fixed)
+
+Fixes vs v1/v2: shuffled arm's auxiliary MSE no longer targets the true pair
+(leak removed); forced pool insertion at random position (was always index
+49); config records motif. Both configs epochs=12, seeds=3 —
+`results/autocorrect-v3-nomotif.json`, `results/autocorrect-v3-motif.json`.
+
+- **Motif effect isolated at matched epochs:** retrieval top-1|present
+  in-domain 0.024 (motif 0) → 0.097 (motif 0.35); transfer 0.000 → 0.100.
+  Retrieval's v1 edge was a generator artifact. Confirmed cleanly.
+- GNN (motif 0.35): in-domain 0.097 (ties retrieval), transfer 0.017 —
+  learns the motif in-domain, does not transfer. GNN (motif 0): 0.040 / 0.000.
+- JEPA: motif 0 transfer 0.059 vs shuffled 0.078; motif 0.35 in-domain
+  0.000 vs shuffled 0.043. **JEPA falsified a third time under clean
+  controls. Arm dropped permanently.**
+- Present counts remain small (~31–42 in-domain, ~17–20 transfer), so
+  conditional metrics carry wide intervals. No promotion for any learned arm.
+
 ## Limits
 
 Synthetic compatibility stands in for real ontology constraints; transfer

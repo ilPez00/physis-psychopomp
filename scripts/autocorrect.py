@@ -64,7 +64,7 @@ def corrupt(rng, types, edges, compat, force=False):
     pool = cand[:POOL]
     was_present = target in pool
     if force and not was_present and pool:
-        pool[-1] = target
+        pool[rng.randrange(len(pool))] = target
     return target, observed, pool, was_present
 
 
@@ -241,7 +241,7 @@ def train_arm(kind, train_data, seed, epochs):
                 y = rng.randrange(len(pool)) if kind == "jepa-shuffled" else tidx
                 ya, yr, yb = pool[y]
                 pred = model.pred(torch.cat([h[a], h[b], model.rel_emb.weight[r]]).unsqueeze(0)).squeeze(0)
-                trep_true = torch.tanh((th[a] + th[b]) / 2 + model.rel_emb.weight[r])
+                trep_true = torch.tanh((th[ya] + th[yb]) / 2 + model.rel_emb.weight[yr])
                 s_list = []
                 for (aa, rr, bb) in pool:
                     trep = torch.tanh((th[aa] + th[bb]) / 2 + model.rel_emb.weight[rr])
@@ -309,6 +309,7 @@ def main():
         train += build_split(fs, n_train, s0, force=True, motif_p=args.motif)
     evals = {name: [d for fs, s0 in fams for d in build_split(fs, n_eval, s0 + 50000, force=True, motif_p=args.motif)] for name, fams in splits.items()}
     results = {"config": {"n_train": n_train, "n_eval_each": n_eval, "epochs": epochs, "pool": POOL,
+                          "motif": args.motif,
                           "device": "cpu", "torch": torch.__version__}, "arms": {}}
     # non-learned arms (seed-averaged where stochastic)
     for kind in ("random", "frequency", "retrieval"):
